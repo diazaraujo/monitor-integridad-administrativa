@@ -2,3 +2,14 @@ allowBuilds:
   '@prisma/engines': true
   prisma: false
 verifyDepsBeforeRun: false
+overrides:
+  brace-expansion@1: ^1.1.21
+  cross-spawn@6: ^6.0.8
+  cross-spawn@7: ^7.1.1
+  effect@3: ^3.22.1
+  fast-uri@3: ^3.1.9
+  hono@4: ^4.13.16
+  '@hono/node-server@1': ^1.19.18
+  mysql2@3: ^3.23.1
+  shell-quote@1: ^1.11.0
+  valibot@1: ^1.4.2
