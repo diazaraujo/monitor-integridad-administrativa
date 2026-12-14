@@ -391,6 +391,17 @@ describe('introduced-vs-inherited split', () => {
 });
 
 describe('security audit baseline', () => {
+  // Baseline de prueba: el baseline real puede quedar vacío cuando se corrigen
+  // las advisories, así que estos casos no dependen de su contenido actual.
+  const FIXTURE_BASELINE = {
+    'pro-test/package-lock.json': [
+      { id: 'GHSA-395f-4hp3-45gv', expiresAt: '2099-01-01', reason: 'fixture' },
+      { id: 'GHSA-5p2g-fcmc-qvqq', expiresAt: '2099-01-01', reason: 'fixture' },
+      { id: 'GHSA-w3rx-r6r6-pgpr', expiresAt: '2099-01-01', reason: 'fixture' },
+    ],
+    'scripts/package-lock.json': [],
+  };
+
   it('allows a currently baselined high advisory', () => {
     const report = auditReportWith({
       name: 'shell-quote',
@@ -399,7 +410,7 @@ describe('security audit baseline', () => {
       url: 'https://github.com/advisories/GHSA-395f-4hp3-45gv',
     });
 
-    assert.deepEqual(collectUnbaselinedFindings(report, 'pro-test/package-lock.json'), []);
+    assert.deepEqual(collectUnbaselinedFindings(report, 'pro-test/package-lock.json', 'high', FIXTURE_BASELINE), []);
   });
 
   it('ignores moderate production advisories for the high-severity gate', () => {
@@ -439,16 +450,28 @@ describe('security audit baseline', () => {
     const blogLock = readRepoJson('blog-site/package-lock.json');
     const cpcLock = readRepoJson('consumer-prices-core/package-lock.json');
 
+    // El árbol @istanbuljs (vía babel-plugin-istanbul) ya no forma parte del
+    // lock raíz; si vuelve a aparecer, debe seguir en la versión parchada.
+    const istanbulYaml = rootLock.packages['node_modules/@istanbuljs/load-nyc-config/node_modules/js-yaml'];
+    if (istanbulYaml) {
+      assert.ok(atLeast(istanbulYaml.version, '3.15.1'), `root @istanbuljs js-yaml ${istanbulYaml.version} is below the patched 3.15.1`);
+    }
+
     for (const [label, entry] of [
-      ['root @istanbuljs', rootLock.packages['node_modules/@istanbuljs/load-nyc-config/node_modules/js-yaml']],
       ['blog-site gray-matter', blogLock.packages['node_modules/gray-matter/node_modules/js-yaml']],
     ]) {
       assert.ok(entry, `${label} js-yaml must be present`);
       assert.ok(atLeast(entry.version, '3.15.1'), `${label} js-yaml ${entry.version} is below the patched 3.15.1`);
     }
 
+    // astro >= 7.5 ya no arrastra js-yaml 4 al nivel superior del blog; si
+    // reaparece, debe estar parchado.
+    const blogYaml = blogLock.packages['node_modules/js-yaml'];
+    if (blogYaml) {
+      assert.ok(atLeast(blogYaml.version, '4.3.1'), `blog-site js-yaml ${blogYaml.version} is below the patched 4.3.1`);
+    }
+
     for (const [label, entry] of [
-      ['blog-site', blogLock.packages['node_modules/js-yaml']],
       ['consumer-prices-core', cpcLock.packages['node_modules/js-yaml']],
     ]) {
       assert.ok(entry, `${label} js-yaml must be present`);
@@ -525,13 +548,13 @@ describe('security audit baseline', () => {
       },
     };
 
-    assert.deepEqual(collectStaleBaselineEntries(withAllBaselined, 'pro-test/package-lock.json'), []);
-    assert.deepEqual(collectStaleBaselineEntries({ vulnerabilities: {} }, 'pro-test/package-lock.json'), [
+    assert.deepEqual(collectStaleBaselineEntries(withAllBaselined, 'pro-test/package-lock.json', FIXTURE_BASELINE), []);
+    assert.deepEqual(collectStaleBaselineEntries({ vulnerabilities: {} }, 'pro-test/package-lock.json', FIXTURE_BASELINE), [
       'GHSA-395f-4hp3-45gv',
       'GHSA-5p2g-fcmc-qvqq',
       'GHSA-w3rx-r6r6-pgpr',
     ]);
-    assert.deepEqual(collectStaleBaselineEntries({ vulnerabilities: {} }, 'scripts/package-lock.json'), []);
+    assert.deepEqual(collectStaleBaselineEntries({ vulnerabilities: {} }, 'scripts/package-lock.json', FIXTURE_BASELINE), []);
   });
 
   it('collectAdvisoryIds sees every advisory regardless of severity', () => {

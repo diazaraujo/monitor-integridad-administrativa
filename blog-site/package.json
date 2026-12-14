@@ -19,14 +19,14 @@
   "dependencies": {
     "@astrojs/rss": "^4.0.18",
     "@astrojs/sitemap": "^3.7.1",
-    "astro": "^6.4.7",
+    "astro": "^7.3.3",
     "gray-matter": "^4.0.3",
     "satori": "^0.25.0",
-    "sharp": "^0.35.0"
+    "sharp": "^0.35.5"
   },
   "overrides": {
-    "sharp": "^0.35.0",
-    "devalue": "^5.8.1",
+    "sharp": "^0.35.5",
+    "devalue": "^5.9.3",
     "defu": "^6.1.5",
     "esbuild": "0.28.1",
     "fast-xml-parser": "^5.8.0",
@@ -34,6 +34,8 @@
     "picomatch": "^4.0.4",
     "postcss": "^8.5.18",
     "smol-toml": "^1.6.1",
-    "vite": "^7.3.2"
+    "source-map-js": "^1.2.2",
+    "undici": "^8.12.2",
+    "zod": "^4.6.6"
   }
 }
